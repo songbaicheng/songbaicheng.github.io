@@ -1,12 +1,22 @@
 import { viteBundler } from "@vuepress/bundler-vite";
 import { defineUserConfig } from "vuepress";
+import { getDirname, path } from "vuepress/utils";
 import theme from "./theme.js";
+
+const __dirname = getDirname(import.meta.url);
 
 export default defineUserConfig({
   base: "/",
   bundler: viteBundler(),
   title: "Baicheng's Blog",
   lang: "zh-CN",
+
+  alias: {
+    "@theme-hope/components/appearance/ColorModeSwitch": path.resolve(
+      __dirname,
+      "./components/ByunieThemeToggle.vue",
+    ),
+  },
 
   head: [
     [ // 百度统计
