@@ -1,0 +1,1092 @@
+// Floating Three-Segment Glass Navbar + LeiBox `glass-tab-menu` Host Adapter Styles
+// See `src/.vuepress/components/glass-tab-menu/SOURCE.md` for upstream attribution & adaptation boundary.
+
+// ============================================================================
+// 1. Layout Coordination (Navbar height & Fullscreen Blog Hero behind floating pills)
+// ============================================================================
+#app {
+  // Desktop floating capsules sit at top: 12px with height 46px (bottom at 58px)
+  // 4.375rem (70px) leaves crisp 12px breathing space above sidebar, TOC & article headings
+  --navbar-height: 4.375rem;
+  --navbar-mobile-height: 3.25rem; // 52px compact mobile bar
+
+  @media (max-width: 719px) {
+    --navbar-height: var(--navbar-mobile-height);
+  }
+}
+
+// Let homepage fullscreen hero bleed seamlessly under the floating glass capsules
+.theme-container .vp-page.vp-blog-home {
+  padding-top: 0;
+}
+
+.vp-blog-hero.hero-fullscreen {
+  height: 100vh;
+}
+
+// ============================================================================
+// 2. Design Tokens (Light / Dark x Hero-top / Scrolled-Article)
+// ============================================================================
+.vp-navbar.glass-navbar {
+  --gn-accent: #3ca978;
+  --gn-accent-ink: #1f7a53;
+  --gn-accent-soft: rgba(60, 169, 120, 0.14);
+  --gn-accent-border: rgba(60, 169, 120, 0.34);
+
+  --gn-pill-h: 46px;
+  --gn-radius: 9999px;
+
+  // Light scrolled / article defaults (crisp frosted legibility over dense text)
+  --gn-surface: linear-gradient(158deg, rgba(255, 255, 255, 0.94), rgba(246, 250, 248, 0.88));
+  --gn-panel-surface: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(245, 249, 247, 0.88));
+  --gn-border: rgba(15, 23, 42, 0.11);
+  --gn-inset-specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.98), inset 0 0 14px rgba(255, 255, 255, 0.24);
+  --gn-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18), 0 2px 8px -2px rgba(15, 23, 42, 0.08);
+  --gn-blur: blur(28px) saturate(1.45);
+
+  --gn-text: #1c2430;
+  --gn-text-muted: rgba(28, 36, 48, 0.72);
+  --gn-hover-bg: rgba(15, 23, 42, 0.055);
+  --gn-selection-border: rgba(60, 169, 120, 0.24);
+  --gn-sel-rgb: 255 255 255;
+  --gn-sel-alpha-rest: 0.96;
+  --gn-sel-alpha-drop: 0.9;
+  --gn-sel-shadow-rgb: 24 48 40;
+  --gn-sel-shadow-alpha-rest: 0.12;
+  --gn-sel-shadow-alpha-drop: 0.06;
+  --gn-sel-inset-alpha-rest: 0.95;
+  --gn-sel-inset-alpha-drop: 0.55;
+  --gn-toggle-sheen-rgb: 210 245 228;
+  --gn-toggle-sheen-k1: 1.65;
+  --gn-toggle-sheen-k2: 1.15;
+  --gn-toggle-sheen-max-a: 0.62;
+  --gn-toggle-sheen-max-b: 0.42;
+  --gn-lens-bg: rgba(255, 255, 255, 0.28);
+  --gn-tile-bg: linear-gradient(148deg, rgba(241, 245, 244, 0.74), rgba(232, 239, 236, 0.58));
+  --gn-tile-hover-bg: linear-gradient(148deg, rgba(255, 255, 255, 0.94), rgba(240, 249, 244, 0.88));
+  --gn-tile-border: rgba(15, 23, 42, 0.07);
+  --gn-plus-ink: #17212b;
+  --gn-focus-ring: #257a55;
+
+  // Light Hero-top: airier, luminous frost blending into the dusk sky
+  &.is-hero-top {
+    --gn-surface: linear-gradient(158deg, rgba(255, 255, 255, 0.66), rgba(247, 251, 250, 0.46));
+    --gn-panel-surface: linear-gradient(160deg, rgba(255, 255, 255, 0.64), rgba(245, 249, 248, 0.42));
+    --gn-border: rgba(255, 255, 255, 0.76);
+    --gn-inset-specular: inset 0 1px 2px rgba(255, 255, 255, 0.92), inset 0 0 16px rgba(255, 255, 255, 0.16);
+    --gn-shadow: 0 12px 34px -12px rgba(22, 34, 48, 0.28);
+    --gn-selection-border: rgba(255, 255, 255, 0.92);
+    --gn-sel-alpha-rest: 0.95;
+    --gn-sel-alpha-drop: 0.89;
+    --gn-sel-shadow-rgb: 38 48 64;
+    --gn-sel-shadow-alpha-rest: 0.16;
+    --gn-sel-shadow-alpha-drop: 0.08;
+    --gn-toggle-sheen-rgb: 255 255 255;
+    --gn-toggle-sheen-k1: 2;
+    --gn-toggle-sheen-k2: 2.2;
+    --gn-toggle-sheen-max-a: 0.57;
+    --gn-toggle-sheen-max-b: 0.73;
+  }
+}
+
+html[data-theme="dark"] .vp-navbar.glass-navbar {
+  --gn-accent: #4ec48e;
+  --gn-accent-ink: #6ee0ac;
+  --gn-accent-soft: rgba(78, 196, 142, 0.18);
+  --gn-accent-border: rgba(110, 224, 172, 0.34);
+
+  // Dark scrolled / article defaults
+  --gn-surface: linear-gradient(158deg, rgba(26, 29, 37, 0.93), rgba(19, 21, 28, 0.88));
+  --gn-panel-surface: linear-gradient(160deg, rgba(26, 30, 39, 0.93), rgba(19, 22, 29, 0.88));
+  --gn-border: rgba(255, 255, 255, 0.13);
+  --gn-inset-specular: inset 0 1px 1px rgba(255, 255, 255, 0.13), inset 0 0 14px rgba(255, 255, 255, 0.04);
+  --gn-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.6), 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+
+  --gn-text: rgba(242, 245, 250, 0.94);
+  --gn-text-muted: rgba(224, 231, 242, 0.72);
+  --gn-hover-bg: rgba(255, 255, 255, 0.09);
+  --gn-selection-border: rgba(110, 224, 172, 0.36);
+  --gn-sel-rgb: 78 196 142;
+  --gn-sel-alpha-rest: 0.22;
+  --gn-sel-alpha-drop: 0.14;
+  --gn-sel-shadow-rgb: 0 0 0;
+  --gn-sel-shadow-alpha-rest: 0.32;
+  --gn-sel-shadow-alpha-drop: 0.16;
+  --gn-sel-inset-alpha-rest: 0.16;
+  --gn-sel-inset-alpha-drop: 0.08;
+  --gn-toggle-sheen-rgb: 196 244 222;
+  --gn-toggle-sheen-k1: 0.95;
+  --gn-toggle-sheen-k2: 0.55;
+  --gn-toggle-sheen-max-a: 0.36;
+  --gn-toggle-sheen-max-b: 0.22;
+  --gn-lens-bg: rgba(255, 255, 255, 0.14);
+  --gn-tile-bg: linear-gradient(148deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.04));
+  --gn-tile-hover-bg: linear-gradient(148deg, rgba(78, 196, 142, 0.18), rgba(255, 255, 255, 0.09));
+  --gn-tile-border: rgba(255, 255, 255, 0.09);
+  --gn-plus-ink: rgba(244, 247, 252, 0.94);
+  --gn-focus-ring: #6ee0ac;
+
+  // Dark Hero-top: translucent cosmic glass over the starry night sky
+  &.is-hero-top {
+    --gn-surface: linear-gradient(158deg, rgba(18, 26, 44, 0.6), rgba(14, 20, 35, 0.44));
+    --gn-panel-surface: linear-gradient(160deg, rgba(18, 27, 46, 0.62), rgba(14, 20, 36, 0.46));
+    --gn-border: rgba(255, 255, 255, 0.18);
+    --gn-inset-specular: inset 0 1px 1.5px rgba(255, 255, 255, 0.18), inset 0 0 16px rgba(140, 180, 255, 0.06);
+    --gn-shadow: 0 12px 34px -10px rgba(4, 9, 20, 0.56);
+    --gn-selection-border: rgba(126, 232, 184, 0.42);
+    --gn-sel-alpha-rest: 0.26;
+    --gn-sel-alpha-drop: 0.16;
+    --gn-toggle-sheen-rgb: 224 248 238;
+    --gn-toggle-sheen-k1: 1.1;
+    --gn-toggle-sheen-k2: 0.65;
+    --gn-toggle-sheen-max-a: 0.42;
+    --gn-toggle-sheen-max-b: 0.26;
+  }
+}
+
+// ============================================================================
+// 3. Outer Floating Three-Segment Navbar Shell (>= 720px)
+// ============================================================================
+.vp-navbar.glass-navbar {
+  position: fixed;
+  inset: 12px 0 auto;
+  z-index: 175;
+
+  display: block;
+  height: auto;
+  padding: 0;
+  border: 0;
+
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+
+  transition: transform var(--vp-t-transform);
+
+  @media print {
+    display: none;
+  }
+
+  .hide-navbar &.auto-hide {
+    transform: translateY(calc(-100% - 20px));
+  }
+}
+
+.glass-navbar__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+
+  box-sizing: border-box;
+  width: min(1320px, calc(100% - 32px));
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.glass-navbar__segment {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+
+  box-sizing: border-box;
+  height: var(--gn-pill-h);
+  border: 1px solid var(--gn-border);
+  border-radius: var(--gn-radius);
+
+  background: var(--gn-surface);
+  box-shadow: var(--gn-inset-specular), var(--gn-shadow);
+  color: var(--gn-text);
+
+  backdrop-filter: var(--gn-blur);
+  -webkit-backdrop-filter: var(--gn-blur);
+  pointer-events: auto;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+// Reset Hope's default flex:1 & forced margins on .vp-navbar-start/.vp-navbar-center/.vp-navbar-end
+.vp-navbar.glass-navbar {
+  .vp-navbar-start,
+  .vp-navbar-center,
+  .vp-navbar-end {
+    flex: 0 0 auto;
+
+    > * {
+      margin: 0 !important;
+    }
+  }
+}
+
+// ---- Left segment: Brand capsule ----
+.glass-navbar__brand-pill {
+  justify-self: start;
+  justify-content: flex-start;
+  padding: 0 15px 0 9px;
+  gap: 6px;
+
+  .vp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 2px;
+    border-radius: var(--gn-radius);
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--gn-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .vp-nav-logo {
+    width: 28px;
+    height: 28px;
+    margin-inline-end: 0;
+    object-fit: contain;
+    flex-shrink: 0;
+
+    &.light {
+      display: block;
+    }
+
+    &.dark {
+      display: none;
+      border-radius: 7px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+  }
+
+  [data-theme="dark"] & .vp-nav-logo {
+    &.light {
+      display: none;
+    }
+
+    &.dark {
+      display: block;
+    }
+  }
+
+  .vp-site-name {
+    color: var(--gn-text);
+    font-size: 0.96rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    transition: color 0.2s ease;
+  }
+
+  .vp-brand:hover .vp-site-name {
+    color: var(--gn-accent-ink);
+  }
+}
+
+// ---- Center segment wrapper ----
+.glass-navbar__center {
+  justify-self: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+// ---- Right segment: Tools capsule ----
+.glass-navbar__tools-pill {
+  justify-self: end;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0 6px 0 8px;
+
+  .vp-nav-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    line-height: 1;
+  }
+
+  .vp-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 9999px;
+    color: var(--gn-text-muted);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    &:hover {
+      background-color: var(--gn-hover-bg);
+      color: var(--gn-accent-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gn-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  // Keep ByunieThemeToggle untouched internally; harmonize outer sizing cleanly
+  .vp-color-mode-switch.byunie-theme-toggle {
+    width: 34px;
+    height: 34px;
+    color: var(--gn-text-muted);
+
+    &:hover {
+      background-color: var(--gn-hover-bg);
+      color: var(--gn-accent-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gn-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  // Harmonize Hope / SlimSearch button inside the tools capsule
+  .vp-search-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    margin: 0;
+    padding: 0 10px 0 9px;
+    border: 1px solid var(--gn-tile-border);
+    border-radius: 9999px;
+    background: var(--gn-hover-bg);
+    color: var(--gn-text-muted);
+    font-size: 0.84rem;
+    line-height: 1;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+
+    &:hover {
+      border-color: var(--gn-accent-border);
+      background: var(--gn-accent-soft);
+      color: var(--gn-accent-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gn-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .search-icon {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
+    }
+
+    .vp-search-placeholder {
+      margin-inline: 0;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .vp-search-key-hints {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-inline-start: 2px;
+    }
+
+    .vp-search-key {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      line-height: 16px;
+    }
+  }
+}
+
+// ============================================================================
+// 4. Glass Tab Menu Host Adapter (`official/GlassTabMenuEngine.js` faithfully adapted)
+// ============================================================================
+.glass-tab-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  pointer-events: none;
+  font-family: var(--vp-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-tab-nav .gt-cluster {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  height: var(--gt-panel-base-h, var(--gn-pill-h));
+  pointer-events: none;
+}
+
+// Reserves exact width/height in flex/grid flow while `.gt-panel` morphs downward freely
+.glass-tab-nav .gt-panel-slot {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--gt-panel-base-w, auto);
+  height: var(--gt-panel-base-h, var(--gn-pill-h));
+  pointer-events: none;
+}
+
+.glass-tab-nav .gt-panel {
+  position: relative;
+  min-width: 100%;
+  height: var(--gn-pill-h);
+  box-sizing: border-box;
+
+  border: 1px solid var(--gn-border);
+  border-radius: calc(var(--gn-pill-h) / 2);
+  background: var(--gn-panel-surface);
+  box-shadow: var(--gn-inset-specular), var(--gn-shadow);
+  backdrop-filter: var(--gn-blur);
+  -webkit-backdrop-filter: var(--gn-blur);
+
+  overflow: hidden;
+  pointer-events: auto;
+  transform: translateZ(0);
+  will-change: width, height, left, border-radius;
+}
+
+.glass-tab-nav[data-motion-ready="true"] .gt-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 0;
+}
+
+.glass-tab-nav .gt-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--gn-pill-h);
+  padding: 4px;
+  box-sizing: border-box;
+  transform-origin: center top;
+  white-space: nowrap;
+}
+
+.glass-tab-nav[data-motion-ready="true"] .gt-tabs {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.glass-tab-nav .gt-selection,
+.glass-tab-nav .gt-lens {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  height: calc(var(--gn-pill-h) - 10px);
+  border-radius: 9999px;
+  box-sizing: border-box;
+  pointer-events: none;
+  transform-origin: center;
+}
+
+.glass-tab-nav .gt-selection {
+  --gt-t: var(--gt-travel, 0);
+  z-index: 0;
+  border: 1px solid var(--gn-selection-border);
+  // Dynamic translucency & shadow modulation mapped from official GlassTabMenuEngine.js:26
+  background-color: rgb(
+    var(--gn-sel-rgb) /
+      calc(var(--gn-sel-alpha-rest) - var(--gn-sel-alpha-drop) * var(--gt-t))
+  );
+  box-shadow:
+    0 calc(5px - 2.5px * var(--gt-t)) calc(14px + 5px * var(--gt-t))
+      rgb(
+        var(--gn-sel-shadow-rgb) /
+          calc(var(--gn-sel-shadow-alpha-rest) - var(--gn-sel-shadow-alpha-drop) * var(--gt-t))
+      ),
+    inset 0 1px 1px
+      rgb(
+        255 255 255 /
+          calc(var(--gn-sel-inset-alpha-rest) - var(--gn-sel-inset-alpha-drop) * var(--gt-t))
+      );
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  will-change: transform, width;
+}
+
+.glass-tab-nav .gt-lens {
+  z-index: 2;
+  border: 0;
+  background: var(--gn-lens-bg);
+  box-shadow: none;
+  backdrop-filter: blur(0.65px);
+  -webkit-backdrop-filter: blur(0.65px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.glass-tab-nav .gt-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  height: calc(var(--gn-pill-h) - 10px);
+  padding: 0 15px;
+  border-radius: 9999px;
+
+  color: var(--gn-text-muted);
+  font-size: 0.88rem;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease;
+
+  &:hover {
+    color: var(--gn-text);
+  }
+
+  &.is-active,
+  &.is-highlighted {
+    color: var(--gn-accent-ink);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gn-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+// Expanded downward panel content (`过去`: 阿里云 / 博客园)
+.glass-tab-nav .gt-menu {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  box-sizing: border-box;
+  min-width: 100%;
+  padding: 14px 16px 16px;
+  transform: translateX(-50%);
+  transform-origin: center top;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glass-tab-nav .gt-menu__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+
+.glass-tab-nav .gt-menu__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gn-text);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.glass-tab-nav .gt-menu__title-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--gn-accent);
+  flex-shrink: 0;
+}
+
+.glass-tab-nav .gt-menu__hint {
+  color: var(--gn-text-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.glass-tab-nav .gt-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.glass-tab-nav .gt-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+
+  box-sizing: border-box;
+  min-height: 86px;
+  padding: 12px 13px;
+  border: 1px solid var(--gn-tile-border);
+  border-radius: 16px;
+
+  background: var(--gn-tile-bg);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  color: var(--gn-text);
+  text-decoration: none;
+
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.16s ease,
+    color 0.2s ease;
+
+  &:hover {
+    border-color: var(--gn-accent-border);
+    background: var(--gn-tile-hover-bg);
+    color: var(--gn-accent-ink);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gn-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+.glass-tab-nav .gt-action__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.glass-tab-nav .gt-action__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--gn-accent-soft);
+  color: var(--gn-accent-ink);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.glass-tab-nav .gt-action__ext {
+  width: 13px;
+  height: 13px;
+  color: var(--gn-text-muted);
+  opacity: 0.72;
+  transition: transform 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.glass-tab-nav .gt-action:hover .gt-action__ext {
+  color: var(--gn-accent-ink);
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.glass-tab-nav .gt-action__text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.glass-tab-nav .gt-action__host {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--gn-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Circular `+` toggle button (rotates 45deg to `×` with spring press pulse)
+.glass-tab-nav .gt-toggle {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+  width: var(--gn-pill-h);
+  height: var(--gn-pill-h);
+  padding: 0;
+  border: 1px solid var(--gn-border);
+  border-radius: 50%;
+
+  // Dynamic press highlight sheen mapped from official GlassTabMenuEngine.js:27
+  --gt-p: var(--gt-pulse, 0);
+  background-color: transparent;
+  background-image:
+    linear-gradient(
+      155deg,
+      rgb(
+        var(--gn-toggle-sheen-rgb) /
+          min(var(--gn-toggle-sheen-max-a), calc(var(--gn-toggle-sheen-k1) * var(--gt-p)))
+      ),
+      rgb(
+        var(--gn-toggle-sheen-rgb) /
+          min(var(--gn-toggle-sheen-max-b), calc(var(--gn-toggle-sheen-k2) * var(--gt-p)))
+      )
+    ),
+    var(--gn-surface);
+  box-shadow: var(--gn-inset-specular), var(--gn-shadow);
+  backdrop-filter: var(--gn-blur);
+  -webkit-backdrop-filter: var(--gn-blur);
+
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  appearance: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--gn-accent-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gn-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.glass-tab-nav .gt-plus {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 1px;
+    width: 2px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--gn-plus-ink);
+    transition: background-color 0.2s ease;
+  }
+
+  &::after {
+    transform: rotate(90deg);
+  }
+}
+
+.glass-tab-nav .gt-toggle:hover .gt-plus::before,
+.glass-tab-nav .gt-toggle:hover .gt-plus::after,
+.glass-tab-nav .gt-toggle[aria-expanded="true"] .gt-plus::before,
+.glass-tab-nav .gt-toggle[aria-expanded="true"] .gt-plus::after {
+  background: var(--gn-accent-ink);
+}
+
+// ============================================================================
+// 5. Responsive Breakpoints: Desktop compact (960–1120px) & Tablet (720–959px)
+// ============================================================================
+@media (max-width: 1120px) and (min-width: 720px) {
+  .glass-navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: calc(100% - 24px);
+  }
+
+  // Collapse search placeholder text slightly earlier so 3 capsules stay airy
+  .glass-navbar__tools-pill .vp-search-button {
+    width: 34px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+
+    &:hover {
+      border-color: var(--gn-accent-border);
+      background: var(--gn-accent-soft);
+    }
+
+    .vp-search-placeholder,
+    .vp-search-key-hints {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 959px) and (min-width: 720px) {
+  .vp-navbar.glass-navbar {
+    --gn-pill-h: 42px;
+    inset: 10px 0 auto;
+  }
+
+  .glass-navbar__inner {
+    gap: 8px;
+    width: calc(100% - 20px);
+  }
+
+  .glass-navbar__brand-pill {
+    padding: 0 9px;
+
+    .vp-nav-logo {
+      width: 24px;
+      height: 24px;
+    }
+
+    .vp-site-name {
+      display: inline-block;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (min-width: 821px) {
+    .glass-navbar__brand-pill {
+      padding: 0 13px 0 9px;
+    }
+  }
+
+  .glass-tab-nav .gt-cluster {
+    gap: 6px;
+  }
+
+  .glass-tab-nav .gt-tab {
+    padding: 0 10px;
+    font-size: 0.81rem;
+  }
+
+  .glass-navbar__tools-pill {
+    gap: 2px;
+    padding: 0 5px;
+
+    .vp-action-link,
+    .vp-color-mode-switch.byunie-theme-toggle,
+    .vp-search-button {
+      width: 32px;
+      height: 32px;
+    }
+  }
+}
+
+// Below 820px (down to 720px), make Brand pill a sleek circular logo badge so all 4 tabs + `+` + tools have generous space
+@media (max-width: 820px) and (min-width: 720px) {
+  .glass-navbar__brand-pill {
+    padding: 0 9px;
+
+    .vp-site-name {
+      display: none;
+    }
+  }
+}
+
+// ============================================================================
+// 6. Mobile Layout (<= 719px, including 390x844)
+// ============================================================================
+@media (max-width: 719px) {
+  .vp-navbar.glass-navbar {
+    inset: 0 0 auto;
+    height: var(--navbar-mobile-height);
+    padding: 0 10px;
+    border-bottom: 1px solid var(--gn-border);
+    background: var(--gn-surface);
+    box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.16);
+    backdrop-filter: var(--gn-blur);
+    -webkit-backdrop-filter: var(--gn-blur);
+    pointer-events: auto;
+
+    &.is-screen-open {
+      background: var(--vp-c-bg);
+      border-bottom-color: var(--vp-c-border);
+      box-shadow: none;
+    }
+  }
+
+  .glass-navbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto;
+  }
+
+  .glass-navbar__center {
+    display: none !important;
+  }
+
+  .glass-navbar__segment {
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .glass-navbar__brand-pill {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 2px;
+
+    .vp-toggle-sidebar-button {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 40px;
+      height: 40px;
+      padding: 10px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+
+      .no-sidebar & {
+        display: none;
+      }
+    }
+
+    .vp-brand {
+      min-width: 0;
+      height: 40px;
+      padding: 0 4px;
+    }
+
+    .vp-nav-logo {
+      width: 28px;
+      height: 28px;
+    }
+
+    .vp-site-name {
+      display: inline-block !important;
+      width: auto;
+      max-width: calc(100vw - 178px);
+      overflow: hidden;
+      font-size: 0.96rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .glass-navbar__tools-pill {
+    flex: 0 0 auto;
+    gap: 4px;
+
+    // RepoLink is accessible via Blog info / desktop; keep mobile bar focused on Logo + Search + Drawer (>= 40x40 touch targets)
+    .vp-nav-item.vp-action {
+      display: none;
+    }
+
+    .vp-search-button {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid var(--gn-tile-border);
+      border-radius: 9999px;
+      background: var(--gn-hover-bg);
+
+      .vp-search-placeholder,
+      .vp-search-key-hints {
+        display: none;
+      }
+    }
+
+    .vp-toggle-navbar-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 9999px;
+
+      &:hover {
+        background: var(--gn-hover-bg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--gn-focus-ring);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  // Ensure NavScreen drawer sits flush below the 52px bar with comfortable >= 40px touch targets
+  .vp-nav-screen {
+    inset: var(--navbar-mobile-height) 0 0 0;
+
+    .navbar-links-item {
+      padding-block: 4px;
+    }
+
+    .auto-link,
+    .vp-nav-screen-menu-title {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      width: 100%;
+    }
+
+    .vp-nav-screen-menu-item .auto-link {
+      min-height: 42px;
+    }
+
+    .vp-color-mode-switch.byunie-theme-toggle {
+      width: 42px;
+      height: 42px;
+    }
+  }
+}
+
+// ============================================================================
+// 7. Reduced Motion Overrides
+// ============================================================================
+@media (prefers-reduced-motion: reduce) {
+  .vp-navbar.glass-navbar,
+  .glass-navbar__segment,
+  .glass-tab-nav .gt-panel,
+  .glass-tab-nav .gt-selection,
+  .glass-tab-nav .gt-toggle,
+  .glass-tab-nav .gt-action,
+  .glass-tab-nav .gt-tab {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .glass-tab-nav .gt-action:active {
+    transform: none !important;
+  }
+}

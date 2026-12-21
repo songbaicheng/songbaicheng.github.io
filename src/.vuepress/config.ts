@@ -16,6 +16,10 @@ export default defineUserConfig({
       __dirname,
       "./components/ByunieThemeToggle.vue",
     ),
+    "@theme-hope/components/navbar/Navbar": path.resolve(
+      __dirname,
+      "./components/GlassNavbar.vue",
+    ),
   },
 
   head: [
