@@ -1,0 +1,143 @@
+// Homepage "最新文章" list host styles for official LeiBox `stacked-metadata`.
+// Core stacked pill geometry, overlap cutout rings, and METADATA_SPRING motion live
+// inside `StackedMetadataEngine.js` Shadow DOM.
+
+.vp-article-list.sma-host {
+  --sma-surface: #ffffff;
+  --sma-border: rgba(15, 23, 42, 0.09);
+  --sma-header-bg: rgba(248, 250, 249, 0.9);
+  --sma-divider: rgba(15, 23, 42, 0.075);
+  --sma-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 26px -18px rgba(15, 23, 42, 0.14);
+  --sma-accent: #2f9e66;
+  --sma-accent-ink: #1f7a53;
+  --sma-accent-soft: rgba(60, 169, 120, 0.12);
+
+  margin-top: calc(0rem - 0.5rem - var(--navbar-height));
+  padding-top: calc(var(--navbar-height) + 0.5rem);
+  text-align: left;
+
+  &:first-child {
+    margin-top: calc(0rem - var(--navbar-height));
+  }
+
+  @media (max-width: 719px) {
+    padding-inline: 12px;
+  }
+}
+
+html[data-theme="dark"] .vp-article-list.sma-host {
+  --sma-surface: #1b1e24;
+  --sma-border: rgba(255, 255, 255, 0.09);
+  --sma-header-bg: rgba(28, 32, 39, 0.94);
+  --sma-divider: rgba(255, 255, 255, 0.08);
+  --sma-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 30px -18px rgba(0, 0, 0, 0.58);
+  --sma-accent: #4ec48e;
+  --sma-accent-ink: #6ee0ac;
+  --sma-accent-soft: rgba(78, 196, 142, 0.16);
+}
+
+.sma-host .sma-shell {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--sma-border);
+  border-radius: 14px;
+  background: var(--sma-surface);
+  box-shadow: var(--sma-shadow);
+  overflow: hidden;
+
+  @media (max-width: 719px) {
+    border-radius: 12px;
+  }
+}
+
+.sma-host .sma-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--sma-divider);
+  background: var(--sma-header-bg);
+
+  @media (max-width: 719px) {
+    padding: 11px 12px;
+  }
+}
+
+.sma-host .sma-heading-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sma-host .sma-heading-accent {
+  width: 3.5px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--sma-accent);
+  flex-shrink: 0;
+}
+
+.sma-host .sma-heading-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--vp-c-text);
+  font-family: var(--vp-font-heading, inherit);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.sma-host .sma-heading-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sma-host .sma-count {
+  color: var(--vp-c-text-mute);
+  font-size: 0.78rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.sma-host .sma-page-indicator {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sma-accent-soft);
+  color: var(--sma-accent-ink);
+  font-family: var(--vp-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.73rem;
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.sma-host .sma-surface {
+  width: 100%;
+  min-width: 0;
+
+  [data-motion-component="stacked-metadata"] {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.sma-host .vp-pagination {
+  margin-top: 1.25rem;
+}
+
+// Keep BlogHome empty markdown-content rule from vuepress-theme-hope intact
+.vp-blog-home [vp-content]:has(#markdown-content:only-child:empty) {
+  padding: 0;
+}

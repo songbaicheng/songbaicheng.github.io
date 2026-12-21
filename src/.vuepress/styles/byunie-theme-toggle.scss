@@ -1,9 +1,8 @@
-// Glass Theme Toggle (昼夜光带切换) styles — scoped strictly to the toggle & active sweep.
-// Reference: Byunie / LeiBox `liquid-glass-theme-toggle`
-// https://ui.byunie.com/docs/animations/liquid-glass-theme-toggle
-// Upstream: https://github.com/bilalgursen/liquid-glass
-// MIT License - Copyright (c) 2026 Bilal Abdullah Gürşen
-// Adapted without WebGL/React to Vue 3 + inline SVG + CSS + View Transitions API.
+// Glass Theme Toggle (昼夜光带切换) host button styles.
+// Official transition styles (`SWEEP_CSS`, `html[data-sweep]`, WebGL2 canvases)
+// are injected directly by verbatim upstream `liquid-glass-theme-toggle/glass-sweep.ts`.
+// Upstream: https://github.com/bilalgursen/liquid-glass (MIT)
+// Docs: https://ui.byunie.com/docs/animations/liquid-glass-theme-toggle
 
 .vp-color-mode-switch.byunie-theme-toggle {
   position: relative;
@@ -28,9 +27,9 @@
   -webkit-tap-highlight-color: transparent;
 
   transition:
-    color 0.2s ease,
-    background-color 0.2s ease,
-    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    color 0.15s ease-out,
+    background-color 0.15s ease-out,
+    transform 0.15s ease-out;
 
   &:hover {
     background-color: rgba(15, 23, 42, 0.06);
@@ -72,75 +71,10 @@ html[data-theme="dark"] .vp-color-mode-switch.byunie-theme-toggle {
   }
 }
 
-// Scoped View Transition sweep rules — active ONLY while html[data-theme-sweep] is present
-html[data-theme-sweep] {
-  // Pause Hope's CSS color transitions during snapshot capture so the new theme renders crisply
+// Pause Theme Hope's CSS color transitions while official `glass-sweep.ts`
+// holds `html[data-sweep]` during View Transition snapshot capture.
+html[data-sweep] {
   --vp-t-color: 0s;
-}
-
-html[data-theme-sweep]::view-transition {
-  background: var(--vp-c-bg);
-}
-
-html[data-theme-sweep]::view-transition-group(root),
-html[data-theme-sweep]::view-transition-image-pair(root),
-html[data-theme-sweep]::view-transition-old(root),
-html[data-theme-sweep]::view-transition-new(root),
-html[data-theme-sweep]::view-transition-group(byunie-theme-sweep-band),
-html[data-theme-sweep]::view-transition-image-pair(byunie-theme-sweep-band),
-html[data-theme-sweep]::view-transition-old(byunie-theme-sweep-band),
-html[data-theme-sweep]::view-transition-new(byunie-theme-sweep-band) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-html[data-theme-sweep]::view-transition-group(root) {
-  z-index: 1;
-}
-
-html[data-theme-sweep]::view-transition-new(root) {
-  z-index: 1;
-  transform-origin: var(--byunie-sweep-ox, 50%) var(--byunie-sweep-oy, 28px);
-}
-
-html[data-theme-sweep]::view-transition-old(root) {
-  z-index: 2;
-  transform-origin: var(--byunie-sweep-ox, 50%) var(--byunie-sweep-oy, 28px);
-}
-
-html[data-theme-sweep]::view-transition-group(byunie-theme-sweep-band) {
-  z-index: 20;
-  overflow: visible;
-  pointer-events: none;
-  transform-origin: var(--byunie-sweep-ox, 50%) var(--byunie-sweep-oy, 28px);
-}
-
-html[data-theme-sweep]::view-transition-image-pair(byunie-theme-sweep-band) {
-  overflow: visible;
-  isolation: auto;
-}
-
-html[data-theme-sweep]::view-transition-new(byunie-theme-sweep-band) {
-  overflow: visible;
-}
-
-.byunie-theme-sweep-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  pointer-events: none;
-  z-index: 99999;
-  overflow: visible;
-  contain: layout style;
-  view-transition-name: byunie-theme-sweep-band;
-
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -20,6 +20,14 @@ export default defineUserConfig({
       __dirname,
       "./components/GlassNavbar.vue",
     ),
+    "@theme-hope/components/blog/BlogHome": path.resolve(
+      __dirname,
+      "./components/stacked-metadata/BlogHomeWithStackedArticles.vue",
+    ),
+    "@theme-hope/components/blog/ProjectPanel": path.resolve(
+      __dirname,
+      "./components/card-swap/ProjectCardSwap.vue",
+    ),
   },
 
   head: [
