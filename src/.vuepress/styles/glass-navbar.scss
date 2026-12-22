@@ -579,7 +579,7 @@ html[data-theme="dark"] .vp-navbar.glass-navbar {
   }
 }
 
-// Expanded downward panel content (`过去`: 阿里云 / 博客园)
+// Expanded downward panel content (`过去`: 博客园)
 .glass-tab-nav .gt-menu {
   position: absolute;
   left: 50%;
@@ -628,6 +628,10 @@ html[data-theme="dark"] .vp-navbar.glass-navbar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+
+  &.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .glass-tab-nav .gt-action {

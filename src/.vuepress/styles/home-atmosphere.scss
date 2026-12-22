@@ -1,0 +1,370 @@
+// Homepage sibling atmosphere styles:
+// - Continuous same-cover ocean continuation (row-H-to-row-H alignment across desktop & mobile)
+// - Light AsciiSharks (multiply over ocean continuation) & dark GlyphRain (background-only with dim: 0.5)
+// - Foreground readable frosted panels strictly above effects (z-index: 3)
+
+#ps-content::-webkit-scrollbar {
+  display: none;
+}
+
+#ps-content {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.vp-page.vp-blog-home[data-home-atmosphere="active"] {
+  background: transparent !important;
+}
+
+// ============================================================================
+// 1. Continuous Same-Cover Ocean Texture Backdrop & Background Effect Stack
+// ============================================================================
+// Align horizontally with .vp-blog-mask's `background-size: cover; background-position: 50% 50%`
+// for the 1920x1080 (16:9) cover images on both desktop (1440x900) and mobile (390x844).
+.ha-ocean-backdrop,
+.ha-glyph-ocean-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: 50% 0;
+  background-size: max(100%, calc(var(--ha-hero-h, 100vh) * 1.7777778)) 960px;
+  pointer-events: none;
+}
+
+.ha-ocean-backdrop {
+  z-index: 0;
+  background-color: #ffffff;
+  background-image: var(--ha-ocean-light-url);
+}
+
+html[data-theme="dark"] .ha-ocean-backdrop,
+.ha-ocean-backdrop[data-ocean-theme="dark"] {
+  background-color: #1b1b1f;
+  background-image: var(--ha-ocean-dark-url);
+}
+
+// Dark mode GlyphRain source surface: renders the exact dark ocean continuation
+// fading smoothly to #1b1b1f so official GlyphRain (dim: 0.5) illuminates real water texture.
+.ha-glyph-ocean-surface {
+  z-index: 1;
+  background-color: #1b1b1f;
+  background-image: var(--ha-ocean-dark-url);
+}
+
+// Light mode AsciiSharks: pure white Canvas2D invert(1) background becomes 100% transparent
+// via multiply blend mode so continuous ocean texture shows cleanly behind sharks/fish.
+// Soft top feather prevents a hard grid line right at the hero ocean seam.
+.ha-sharks-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.45) 72px,
+    #000000 185px
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.45) 72px,
+    #000000 185px
+  );
+}
+
+// Dark mode GlyphRain output canvas: sits strictly behind #home-fg-content (z-index: 3).
+// Soft top feather blends un-dimmed row-0 ocean backdrop seamlessly into official dim: 0.5 rain.
+.ha-glyph-output {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.38) 64px,
+    #000000 185px
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.38) 64px,
+    #000000 185px
+  );
+}
+
+// ============================================================================
+// 2. Hero Scroll-Down Double-Chevron Arrow (Over Deep Ocean Seam in Both Modes)
+// ============================================================================
+#ps-hero-arrow-dock {
+  position: absolute;
+  left: 50%;
+  top: -64px;
+  transform: translateX(-50%);
+  z-index: 15;
+  pointer-events: auto;
+}
+
+#ps-hero-arrow-dock .vp-hero-slide-down-button {
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  display: block !important;
+  cursor: pointer;
+}
+
+// Both light twilight ocean (#393f52) and dark midnight ocean (#112b45) are rich dark water,
+// so a single luminous white double-chevron with soft dark shadow achieves >10:1 contrast everywhere
+// (light-top, light-seam-240, reduced-light-top, c151-light-top, and all dark views).
+html .vp-hero-slide-down-button {
+  .slide-down-icon {
+    filter: drop-shadow(0 2px 6px rgb(10 18 32 / 75%));
+    transition: color 0.2s ease, opacity 0.2s ease;
+
+    path {
+      fill: currentColor;
+    }
+
+    &:first-child {
+      color: rgb(241 245 249 / 52%);
+    }
+
+    &:last-child {
+      color: rgb(255 255 255 / 94%);
+    }
+  }
+
+  &:hover .slide-down-icon {
+    &:first-child {
+      color: rgb(248 250 252 / 78%);
+    }
+
+    &:last-child {
+      color: rgb(255 255 255 / 100%);
+    }
+  }
+}
+
+// ============================================================================
+// 3. Foreground Readable Frosted Surfaces (Strictly Above Sharks & Rain, z: 3)
+// ============================================================================
+.vp-page.vp-blog-home[data-home-atmosphere="active"] {
+  .blog-page-wrapper {
+    padding-top: 28px;
+
+    @media (max-width: 719px) {
+      padding-top: 20px;
+    }
+  }
+
+  // Projects panel (CardSwap editorial container) — shields buttons, chips & text from sharks/rain
+  .vp-project-panel.csw-editorial {
+    --csw-hairline: rgba(15, 23, 42, 0.11);
+    --csw-accent: #1f8a58;
+    --csw-accent-ink: #135c3b;
+    --csw-accent-soft: rgba(31, 138, 88, 0.14);
+    --csw-accent-border: rgba(31, 138, 88, 0.34);
+    --csw-chip-bg: rgba(15, 23, 42, 0.055);
+    --csw-chip-hover: rgba(15, 23, 42, 0.1);
+    --csw-chip-border: rgba(15, 23, 42, 0.11);
+    --csw-chip-active-bg: rgba(31, 138, 88, 0.15);
+    --csw-chip-active-border: rgba(25, 118, 74, 0.42);
+
+    padding: 18px 22px 20px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(14px) saturate(1.22);
+    -webkit-backdrop-filter: blur(14px) saturate(1.22);
+    box-shadow:
+      0 14px 36px -18px rgba(15, 23, 42, 0.24),
+      0 1px 3px rgba(15, 23, 42, 0.08);
+
+    @media (max-width: 719px) {
+      margin: 0 12px 1.25rem;
+      width: auto;
+      padding: 14px 14px 16px;
+      border-radius: 15px;
+    }
+
+    .csw-eyebrow-title,
+    .csw-spot-title {
+      color: #141923;
+    }
+
+    .csw-eyebrow-sub,
+    .csw-eyebrow-hint,
+    .csw-spot-desc,
+    .csw-spot-host {
+      color: #334155;
+      opacity: 1;
+    }
+
+    .csw-next-btn,
+    .csw-rail-select,
+    .csw-rail-name {
+      color: #1e293b;
+    }
+
+    .csw-visit-link,
+    .csw-rail-item.is-active .csw-rail-select,
+    .csw-rail-item.is-active .csw-rail-name {
+      color: #135c3b;
+    }
+  }
+
+  // Latest Articles panel (StackedMetadata shell)
+  .vp-article-list.sma-host .sma-shell {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(15, 23, 42, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      0 12px 32px -18px rgba(15, 23, 42, 0.2),
+      0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+
+  // Sidebar cards (Blogger info + Article/Category/Tag/Timeline panel)
+  .vp-blogger-info,
+  .vp-blog-infos {
+    background: rgba(255, 255, 255, 0.91);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow:
+      0 12px 34px -18px rgba(15, 23, 42, 0.22),
+      0 1px 3px rgba(15, 23, 42, 0.07);
+  }
+
+  .vp-footer-wrapper {
+    background: rgba(255, 255, 255, 0.88);
+    border-top-color: rgba(15, 23, 42, 0.08);
+  }
+}
+
+// Dark mode foreground surfaces: crisp >= 7:1-14:1 contrast with NO mouse hover,
+// completely shielded from GlyphRain dim: 0.5 and falling glyphs.
+html[data-theme="dark"] .vp-page.vp-blog-home[data-home-atmosphere="active"] {
+  .vp-project-panel.csw-editorial {
+    --csw-hairline: rgba(203, 213, 225, 0.14);
+    --csw-accent: #5ee2a5;
+    --csw-accent-ink: #86efbe;
+    --csw-accent-soft: rgba(78, 196, 142, 0.18);
+    --csw-accent-border: rgba(110, 224, 172, 0.38);
+    --csw-chip-bg: rgba(255, 255, 255, 0.08);
+    --csw-chip-hover: rgba(255, 255, 255, 0.14);
+    --csw-chip-border: rgba(203, 213, 225, 0.16);
+    --csw-chip-active-bg: rgba(78, 196, 142, 0.2);
+    --csw-chip-active-border: rgba(110, 224, 172, 0.46);
+
+    border-color: rgba(148, 179, 214, 0.18);
+    background: rgba(19, 24, 34, 0.88);
+    box-shadow:
+      0 18px 44px -18px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    .csw-eyebrow-title,
+    .csw-spot-title {
+      color: #f3f6fb;
+    }
+
+    .csw-eyebrow-sub,
+    .csw-eyebrow-hint,
+    .csw-spot-desc,
+    .csw-spot-host {
+      color: #cbd5e1;
+      opacity: 1;
+    }
+
+    .csw-next-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(203, 213, 225, 0.2);
+      color: #eef2f7;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+    }
+
+    .csw-visit-link {
+      background: rgba(78, 196, 142, 0.2);
+      border-color: rgba(110, 224, 172, 0.42);
+      color: #93f5c8;
+    }
+
+    .csw-rail-select,
+    .csw-rail-name,
+    .csw-rail-no {
+      color: #e2e8f0;
+    }
+
+    .csw-rail-item.is-active .csw-rail-select,
+    .csw-rail-item.is-active .csw-rail-name,
+    .csw-rail-item.is-active .csw-rail-no {
+      color: #93f5c8;
+    }
+  }
+
+  .vp-article-list.sma-host .sma-shell {
+    background: rgba(21, 26, 36, 0.93);
+    border-color: rgba(148, 179, 214, 0.16);
+    box-shadow:
+      0 16px 40px -18px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .vp-blogger-info,
+  .vp-blog-infos {
+    background: rgba(19, 24, 34, 0.89);
+    border-color: rgba(148, 179, 214, 0.16);
+    box-shadow:
+      0 16px 40px -18px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .vp-blogger-name,
+  .vp-blog-count .count {
+    color: #f3f6fb;
+  }
+
+  .vp-blogger-description,
+  .vp-blog-count > div:last-child {
+    color: #cbd5e1;
+  }
+
+  .vp-blog-infos {
+    color: #e2e8f0;
+
+    a,
+    .vp-article-item {
+      color: #e2e8f0;
+    }
+  }
+
+  .vp-footer-wrapper {
+    background: rgba(27, 27, 31, 0.9);
+    border-top-color: rgba(255, 255, 255, 0.09);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-page.vp-blog-home[data-home-atmosphere="active"] {
+    .vp-project-panel.csw-editorial,
+    .vp-article-list.sma-host .sma-shell,
+    .vp-blogger-info,
+    .vp-blog-infos {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+}

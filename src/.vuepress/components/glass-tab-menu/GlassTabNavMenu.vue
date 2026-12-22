@@ -379,7 +379,10 @@ defineExpose({
               <span class="gt-menu__hint">历史站点</span>
             </div>
 
-            <div class="gt-menu__grid">
+            <div
+              class="gt-menu__grid"
+              :class="{ 'is-single': extraGroup.items.length === 1 }"
+            >
               <a
                 v-for="(action, index) in extraGroup.items"
                 :key="action.link"
@@ -394,23 +397,8 @@ defineExpose({
               >
                 <span class="gt-action__top">
                   <span class="gt-action__badge" aria-hidden="true">
-                    <!-- Cloud / Server icon for Aliyun, Archive / Journal icon for Cnblogs -->
+                    <!-- Archive / Journal icon -->
                     <svg
-                      v-if="index === 0"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M7.5 18H17A3.5 3.5 0 0 0 17.6 11.05A5.25 5.25 0 0 0 7.45 9.6A4 4 0 0 0 7.5 18Z"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                    <svg
-                      v-else
                       viewBox="0 0 24 24"
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"

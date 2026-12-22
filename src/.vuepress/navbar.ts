@@ -7,9 +7,6 @@ export const Navbar = navbar([
     {text: "资源分享", icon: "mdi:archive-outline", link: "/resource/"},
     {
         text: "过去", icon: "mdi:history", children: [{
-            text: "阿里云",
-            link: "http://47.93.240.83:8000/"
-        }, {
             text: "博客园",
             link: "https://www.cnblogs.com/bc-song/"
         }]

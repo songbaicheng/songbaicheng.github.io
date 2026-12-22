@@ -38,14 +38,15 @@ const displayDark = computed<boolean>(() =>
 const isTriState = computed<boolean>(() => config.value === "switch");
 
 const ariaLabel = computed<string>(() => {
+  const nextLabel = displayDark.value ? "浅色模式" : "深色模式";
   if (isTriState.value) {
     if (displayStatus.value === "auto") {
-      return `切换主题：当前跟随系统（${displayDark.value ? "深色" : "浅色"}），点击切换至浅色模式`;
+      return `切换主题：当前跟随系统（${displayDark.value ? "深色" : "浅色"}），点击切换至${nextLabel}`;
     }
     if (displayStatus.value === "light") {
       return "切换主题：当前浅色模式，点击切换至深色模式";
     }
-    return "切换主题：当前深色模式，点击切换至跟随系统";
+    return "切换主题：当前深色模式，点击切换至浅色模式";
   }
   return displayDark.value
     ? "切换主题：当前深色模式，点击切换至浅色模式"
@@ -57,25 +58,31 @@ const ariaPressed = computed<"true" | "false" | "mixed">(() => {
   return displayDark.value ? "true" : "false";
 });
 
-function getNextStatus(currentStatus: DarkModeStatus): DarkModeStatus {
-  if (config.value === "switch") {
-    const cycle: Record<DarkModeStatus, DarkModeStatus> = {
-      light: "dark",
-      dark: "auto",
-      auto: "light",
-    };
-    return cycle[currentStatus] ?? "light";
+let isStartingSweep = false;
+
+function getSystemIsDark(): boolean {
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
-  return currentStatus === "light" ? "dark" : "light";
+  return isDarkMode.value;
+}
+
+function getNextStatus(): DarkModeStatus {
+  const wantDark = !isDarkMode.value;
+  if (config.value === "switch") {
+    const systemIsDark = getSystemIsDark();
+    // Always flip directly to the visually opposite light/dark mode on every click.
+    // Return to "auto" whenever the opposite visual mode matches system preference,
+    // preserving automatic OS theme sync while eliminating zero-visual-change clicks.
+    return wantDark === systemIsDark ? "auto" : wantDark ? "dark" : "light";
+  }
+  return wantDark ? "dark" : "light";
 }
 
 function predictIsDark(nextStatus: DarkModeStatus): boolean {
   if (nextStatus === "dark") return true;
   if (nextStatus === "light") return false;
-  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
-  return isDarkMode.value;
+  return getSystemIsDark();
 }
 
 function onWarm(): void {
@@ -84,17 +91,27 @@ function onWarm(): void {
 }
 
 function toggleDarkmode(): void {
-  const nextStatus = getNextStatus(status.value);
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    status.value = getNextStatus();
+    return;
+  }
+
+  // Rapid-click protection across async chunk load, gather phase, and active WebGL2 sweep
+  if (
+    isStartingSweep ||
+    buttonRef.value?.inert ||
+    document.documentElement.hasAttribute("data-sweep")
+  ) {
+    return;
+  }
+
+  const nextStatus = getNextStatus();
   const prevIsDark = isDarkMode.value;
   const nextIsDark = predictIsDark(nextStatus);
   const nextTheme: GlassTheme = nextIsDark ? "dark" : "light";
 
-  if (typeof document === "undefined" || typeof window === "undefined") {
-    status.value = nextStatus;
-    return;
-  }
-
   const commit = async (): Promise<void> => {
+    isStartingSweep = false;
     status.value = nextStatus;
     document.documentElement.dataset.theme = nextTheme;
     await nextTick();
@@ -106,6 +123,7 @@ function toggleDarkmode(): void {
     return;
   }
 
+  isStartingSweep = true;
   turnGlassTheme(nextTheme, buttonRef.value ?? undefined, () => {
     void commit();
   });
