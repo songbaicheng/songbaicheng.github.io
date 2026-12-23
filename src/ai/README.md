@@ -2,6 +2,8 @@
 title: AI 学习导读
 article: false
 timeline: false
+prev: false
+next: false
 ---
 
 从理解概念到搭建应用，这里按四条路径整理 AI 知识。首页和时间轴按发布时间排列；左侧目录按学习顺序排列。

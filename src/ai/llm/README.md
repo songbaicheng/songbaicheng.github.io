@@ -1,5 +1,5 @@
 ---
-title: 文章已整合
+title: 大模型
 article: false
 timeline: false
 index: false

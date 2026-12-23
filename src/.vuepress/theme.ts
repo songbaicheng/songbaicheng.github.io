@@ -3,6 +3,11 @@ import { hopeTheme } from "vuepress-theme-hope";
 import { Navbar } from "./navbar";
 import { Sidebar } from "./sidebar/index.js";
 
+const encryptConfig = {
+  "/hobbies/": "songbaicheng",
+};
+const encryptedPaths = Object.keys(encryptConfig);
+
 export default hopeTheme({
 
   /**
@@ -22,11 +27,7 @@ export default hopeTheme({
   sidebar: Sidebar, // 侧边栏
   headerDepth: 3, // 侧边栏嵌套的标题深度，默认是2
   editLink: false, // 是否展示编辑此页链接
-  encrypt: { // 文章加密
-    config: {
-      "/hobbies/": "songbaicheng",
-    }
-  },
+  encrypt: { config: encryptConfig }, // 文章加密
 
   /**
    * 博客模式配置
@@ -36,7 +37,6 @@ export default hopeTheme({
     avatar: 'favicon.ico', // 博主头像
     roundAvatar: true, // 是否剪裁头像为圆形形状
     description: '我与我周旋久，宁做我', // 口号、座右铭或介绍语
-    intro: "/zh/intro.html", // 博主的个人介绍地址
     articlePerPage: 10, // 每页的文章数量
     medias: { // 博主的媒体链接配置
       BiliBili: "https://space.bilibili.com/400378627",
@@ -75,7 +75,21 @@ export default hopeTheme({
   },
   plugins: {
     icon: { prefix: "mdi:", offline: true },
-    slimsearch: { indexContent: true },
+    slimsearch: {
+      indexContent: true,
+      // 自定义 filter 会覆盖 Hope 的加密路径过滤，保留它并跳过占位页和旧承接页。
+      filter: ({ path, frontmatter }) =>
+        !encryptedPaths.some((prefix) => decodeURI(path).startsWith(prefix)) &&
+        !(frontmatter.article === false && frontmatter.index === false),
+    },
+    redirect: {
+      switchLocale: "modal",
+      config: {
+        "/category/代码技巧/": "/category/",
+        "/tag/disjoint-set-union/": "/tag/algorithm/",
+        "/tag/data-strucutre/": "/tag/data-structure/",
+      },
+    },
     blog: true,
     components: {
       components: ["Badge", "CodePen", "Share", "SiteInfo", "StackBlitz", "VPCard"],

@@ -12,14 +12,16 @@ import {
 } from "./vendor/GlyphRain/GlyphRainVanilla";
 
 // Official ParticleScroll options from DavidHDev/canvas-ui.
-// Documented overrides vs upstream defaults (point: 0.68, band: 420):
-//   - point: 0.72, band: 240 to frame the hero lower ocean seam cleanly.
+// Documented overrides vs upstream defaults (point: 0.68, band: 420, spread: 220):
+//   - point: 0.86, band: 130, spread: 110 confine the sand transition strictly to
+//     the lower hero ocean seam so the island, logo, and title never dissolve at
+//     rest or on shorter laptop viewports (e.g. 1366x660 / 1280x720).
 export const PS_OPTIONS: Required<ParticleScrollOptions> = {
-  point: 0.72,
-  band: 240,
+  point: 0.86,
+  band: 130,
   density: 2,
   size: 1.25,
-  spread: 220,
+  spread: 110,
   gravity: 0.35,
   drift: 0.7,
   swirl: 60,
@@ -72,6 +74,7 @@ type MountAsciiSharksFn = (
 ) => AsciiSharksInstance;
 
 type PaintableCanvas = HTMLCanvasElement & {
+  onpaint?: (() => void) | null;
   requestPaint?: () => void;
 };
 
@@ -125,12 +128,46 @@ declare global {
 let sharksScriptPromise: Promise<MountAsciiSharksFn> | null = null;
 const preloadedImages = new Set<string>();
 
-function preloadImage(url: string): void {
-  if (typeof Image === "undefined" || preloadedImages.has(url)) return;
+function preloadImage(url: string, onReady?: () => void): void {
+  if (typeof Image === "undefined") return;
+  if (preloadedImages.has(url) && !onReady) return;
   preloadedImages.add(url);
   const img = new Image();
   img.decoding = "async";
+  if (onReady) {
+    img.addEventListener("load", onReady, { once: true });
+  }
   img.src = url;
+}
+
+function supportsWebGL2(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const probe = document.createElement("canvas");
+    const gl = probe.getContext("webgl2", {
+      alpha: true,
+      depth: false,
+      stencil: false,
+      antialias: false,
+    });
+    if (!gl || gl.isContextLost()) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function extractCssUrl(bg: string): string | null {
+  const match = /url\((["']?)(.*?)\1\)/.exec(bg);
+  return match && match[2] ? match[2] : null;
 }
 
 function ensureAsciiSharksLoaded(scriptUrl: string): Promise<MountAsciiSharksFn> {
@@ -346,6 +383,7 @@ export async function mountHomeAtmosphere(
 
   const psNative = supportsPsNative();
   const glyphNative = supportsGlyphNative();
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const timers = new Set<number>();
   const scheduleTimeout = (fn: () => void, ms: number) => {
@@ -360,19 +398,129 @@ export async function mountHomeAtmosphere(
 
   // =========================================================================
   // 1) SIBLING HERO HOST: ParticleScroll wraps ONLY .vp-blog-hero
-  //    Uses exact rendered hero bottom-row ocean RGB as uBg so sand dissolves
-  //    into matching deep ocean color (never stark white or flat grey).
+  //    Static hero remains strictly independent of JS/Canvas/WebGL2:
+  //    - Never hijacks .vp-blog-hero unless html-in-canvas AND WebGL2 are live
+  //      and prefers-reduced-motion is not active.
+  //    - Atomically restores native .vp-blog-hero on init failure,
+  //      webglcontextlost, missing paint watchdog, or live reduced-motion toggle.
   // =========================================================================
+  let psActive = false;
   let psHost: HTMLDivElement | null = null;
   let psSource: PaintableCanvas | null = null;
   let psContent: HTMLDivElement | null = null;
   let psOutput: HTMLCanvasElement | null = null;
   let psInstance: ParticleScrollInstance | null = null;
   let psSpacer: HTMLDivElement | null = null;
+  let psArrowDock: HTMLDivElement | null = null;
+  let psPaintCount = 0;
+  let psWatchdogArmed = false;
+  let psHidden = false;
+  const psCleanupFns: Array<() => void> = [];
 
   const getHeroH = () => Math.max(window.innerHeight, 480);
 
-  if (psNative) {
+  const onArrowClick = (ev: MouseEvent) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    window.scrollTo({ top: getHeroH(), behavior: "smooth" });
+  };
+
+  const belowHost = document.createElement("div");
+  belowHost.id = "below-hero-host";
+
+  function teardownParticleScroll(): void {
+    const hadPs =
+      psActive || Boolean(psHost) || Boolean(psInstance) || Boolean(psArrowDock);
+    psActive = false;
+    psHidden = false;
+    psWatchdogArmed = false;
+
+    while (psCleanupFns.length > 0) {
+      const fn = psCleanupFns.pop();
+      try {
+        fn?.();
+      } catch {}
+    }
+
+    if (psInstance) {
+      try {
+        psInstance.destroy();
+      } catch {}
+      psInstance = null;
+    }
+
+    if (psSource) {
+      psSource.onpaint = null;
+      psSource.removeAttribute("content");
+      psSource.removeAttribute("layoutsubtree");
+      psSource.width = 0;
+      psSource.height = 0;
+    }
+    if (psOutput) {
+      psOutput.width = 0;
+      psOutput.height = 0;
+    }
+    if (psContent) {
+      psContent.removeAttribute("drawable");
+    }
+
+    if (arrow && psArrowDock) {
+      arrow.removeEventListener("click", onArrowClick, { capture: true });
+      if (arrowAnchor && arrowAnchor.parentNode) {
+        arrowAnchor.parentNode.insertBefore(arrow, arrowAnchor);
+      }
+      psArrowDock.remove();
+      psArrowDock = null;
+    }
+
+    if (hadPs) {
+      hero.style.height = origHeroHeight;
+      hero.style.minHeight = origHeroMinHeight;
+      if (heroAnchor.parentNode && hero.parentNode !== heroAnchor.parentNode) {
+        heroAnchor.parentNode.insertBefore(hero, heroAnchor);
+      }
+    }
+
+    psHost?.remove();
+    psHost = null;
+    psSource = null;
+    psContent = null;
+    psSpacer = null;
+
+    if (psOutput && psOutput.isConnected) {
+      psOutput.remove();
+    }
+    psOutput = null;
+
+    belowHost.style.marginTop = "0px";
+  }
+
+  function repaintParticleHero(): void {
+    if (destroyed || !psActive || !psSource) return;
+    psSource.requestPaint?.();
+    psInstance?.resize();
+  }
+
+  function armPsPaintWatchdog(): void {
+    if (psWatchdogArmed || !psActive) return;
+    psWatchdogArmed = true;
+    scheduleTimeout(() => {
+      if (
+        !destroyed &&
+        psActive &&
+        psPaintCount === 0 &&
+        !psHidden &&
+        document.visibilityState !== "hidden"
+      ) {
+        teardownParticleScroll();
+      }
+    }, 1500);
+  }
+
+  const canMountPs = psNative && !prefersReducedMotion() && supportsWebGL2();
+
+  if (canMountPs) {
     const initSeamBg = heroSeamOceanBg(effectiveTheme());
     psHost = document.createElement("div");
     psHost.id = "ps-hero-host";
@@ -409,17 +557,52 @@ export async function mountHomeAtmosphere(
     psHost.appendChild(psOutput);
 
     psContent.style.backgroundColor = initSeamBg;
-    psInstance = createParticleScroll(
-      { source: psSource, content: psContent, output: psOutput },
-      PS_OPTIONS,
-    );
-  } else {
-    // Safe upstream native HTML fallback: leave .vp-blog-hero in normal flow, no GPU overlay!
-    psOutput = document.createElement("canvas");
-    psOutput.id = "ps-output";
-    psOutput.setAttribute("aria-hidden", "true");
-    psOutput.style.display = "none";
-    document.body.appendChild(psOutput);
+    try {
+      psInstance = createParticleScroll(
+        { source: psSource, content: psContent, output: psOutput },
+        PS_OPTIONS,
+      );
+    } catch {
+      psInstance = null;
+    }
+
+    if (psInstance) {
+      psActive = true;
+      const upstreamOnPaint = psSource.onpaint;
+      psSource.onpaint = () => {
+        psPaintCount += 1;
+        upstreamOnPaint?.();
+      };
+
+      const onPsContextLost = () => {
+        if (!destroyed && psActive) {
+          teardownParticleScroll();
+        }
+      };
+      psOutput.addEventListener("webglcontextlost", onPsContextLost, { once: true });
+      const capturedOutput = psOutput;
+      psCleanupFns.push(() => {
+        capturedOutput.removeEventListener("webglcontextlost", onPsContextLost);
+      });
+
+      // Ensure slow cold-loaded hero images & CSS masks trigger a fresh canvas paint once decoded
+      for (const img of hero.querySelectorAll<HTMLImageElement>("img")) {
+        if (!img.complete || img.naturalWidth === 0) {
+          const onImgLoad = () => repaintParticleHero();
+          img.addEventListener("load", onImgLoad, { once: true });
+          psCleanupFns.push(() => img.removeEventListener("load", onImgLoad));
+        }
+      }
+      for (const mask of hero.querySelectorAll<HTMLElement>(".vp-blog-mask")) {
+        const maskUrl = extractCssUrl(mask.style.backgroundImage || getComputedStyle(mask).backgroundImage);
+        if (maskUrl) {
+          preloadImage(maskUrl, () => repaintParticleHero());
+        }
+      }
+    } else {
+      // Atomic rollback: never leave .vp-blog-hero trapped inside an unrendered canvas!
+      teardownParticleScroll();
+    }
   }
 
   // =========================================================================
@@ -430,25 +613,16 @@ export async function mountHomeAtmosphere(
   //    - Foreground readable content (z-index: 3): .blog-page-wrapper + footer
   //      strictly ABOVE both sharks and rain so text is never dimmed or crossed!
   // =========================================================================
-  const belowHost = document.createElement("div");
-  belowHost.id = "below-hero-host";
-  belowHost.style.cssText = `position: relative; z-index: 2; width: 100%; isolation: isolate; margin-top: ${psNative ? getHeroH() : 0}px; background-color: ${themeReadingBg(effectiveTheme())};`;
+  belowHost.style.cssText = `position: relative; z-index: 2; width: 100%; isolation: isolate; margin-top: ${psActive ? getHeroH() : 0}px; background-color: ${themeReadingBg(effectiveTheme())};`;
   belowHost.style.setProperty("--ha-hero-h", `${getHeroH()}px`);
   belowHost.style.setProperty("--ha-ocean-light-url", `url("${assets.oceanLightUrl}")`);
   belowHost.style.setProperty("--ha-ocean-dark-url", `url("${assets.oceanDarkUrl}")`);
 
-  const onArrowClick = (ev: MouseEvent) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    ev.stopImmediatePropagation();
-    window.scrollTo({ top: getHeroH(), behavior: "smooth" });
-  };
-
-  if (arrow && psNative) {
-    const dock = document.createElement("div");
-    dock.id = "ps-hero-arrow-dock";
-    dock.appendChild(arrow);
-    belowHost.appendChild(dock);
+  if (arrow && psActive) {
+    psArrowDock = document.createElement("div");
+    psArrowDock.id = "ps-hero-arrow-dock";
+    psArrowDock.appendChild(arrow);
+    belowHost.appendChild(psArrowDock);
     arrow.addEventListener("click", onArrowClick, { capture: true });
   }
 
@@ -521,7 +695,7 @@ export async function mountHomeAtmosphere(
     if (psHost) psHost.style.backgroundColor = seamBg;
     if (psContent) psContent.style.backgroundColor = seamBg;
 
-    if (activeMode === "dark") {
+    if (activeMode === "dark" && glyphInstance) {
       glyphContent.style.backgroundColor = themeReadingBg("dark");
       glyphSource.requestPaint?.();
     } else {
@@ -539,24 +713,26 @@ export async function mountHomeAtmosphere(
     const heroH = getHeroH();
     belowHost.style.setProperty("--ha-hero-h", `${heroH}px`);
 
-    if (psNative && psHost && psSpacer) {
+    if (psActive && psHost && psSpacer) {
       psHost.style.height = `${heroH}px`;
       hero.style.height = `${heroH}px`;
       hero.style.minHeight = `${heroH}px`;
       psSpacer.style.height = `${heroH}px`;
       belowHost.style.marginTop = `${heroH}px`;
       psInstance?.resize();
+    } else {
+      belowHost.style.marginTop = "0px";
     }
 
     const h = measureBelowH();
     bgStack.style.height = `${h}px`;
 
-    if (activeMode === "dark") {
+    if (activeMode === "dark" && glyphInstance) {
       glyphContent.style.height = `${h}px`;
       if (glyphNative) {
         glyphSource.style.height = `${h}px`;
       }
-      glyphInstance?.resize();
+      glyphInstance.resize();
       glyphSource.requestPaint?.();
     } else if (activeMode === "light") {
       sharksLayer.style.height = `${h}px`;
@@ -564,7 +740,12 @@ export async function mountHomeAtmosphere(
     }
   }
 
+  const onGlyphContextLost = () => {
+    if (!destroyed) destroyGlyph();
+  };
+
   function destroyGlyph(): void {
+    glyphOutput.removeEventListener("webglcontextlost", onGlyphContextLost);
     if (glyphInstance) {
       glyphInstance.destroy();
       glyphInstance = null;
@@ -612,6 +793,13 @@ export async function mountHomeAtmosphere(
     destroySharks();
     const h = measureBelowH();
     bgStack.style.height = `${h}px`;
+    activeMode = "dark";
+
+    if (prefersReducedMotion() || !supportsWebGL2()) {
+      destroyGlyph();
+      return;
+    }
+
     glyphContent.style.display = "block";
     glyphContent.style.height = `${h}px`;
     glyphContent.style.backgroundColor = themeReadingBg("dark");
@@ -629,13 +817,21 @@ export async function mountHomeAtmosphere(
     }
 
     glyphOutput.style.display = "block";
-    glyphInstance = createGlyphRain(
-      { source: glyphSource, content: glyphContent, output: glyphOutput },
-      ORIGINAL_GLYPH_OPTIONS,
-    );
+    try {
+      glyphInstance = createGlyphRain(
+        { source: glyphSource, content: glyphContent, output: glyphOutput },
+        ORIGINAL_GLYPH_OPTIONS,
+      );
+    } catch {
+      glyphInstance = null;
+    }
+    if (!glyphInstance) {
+      destroyGlyph();
+      return;
+    }
+    glyphOutput.addEventListener("webglcontextlost", onGlyphContextLost, { once: true });
     scheduleTimeout(() => glyphSource.requestPaint?.(), 120);
     scheduleTimeout(() => glyphSource.requestPaint?.(), 500);
-    activeMode = "dark";
   }
 
   function applyMode(nextMode: AtmosphereMode): void {
@@ -732,19 +928,33 @@ export async function mountHomeAtmosphere(
 
   // Sync window.scrollY -> sibling ParticleScroll hero container (1:1 lock)
   const syncScroll = () => {
-    if (destroyed || !psNative || !psHost || !psContent) return;
+    if (destroyed || !psActive || !psHost || !psContent) return;
     const heroH = getHeroH();
     const y = Math.max(0, window.scrollY);
     const hidden = y >= heroH + 40;
+    const clamped = Math.min(y, heroH);
+    if (Math.abs(psContent.scrollTop - clamped) > 0.5) {
+      psContent.scrollTop = clamped;
+      psContent.dispatchEvent(new Event("scroll"));
+    }
     psHost.style.visibility = hidden ? "hidden" : "visible";
-    if (!hidden) {
-      const clamped = Math.min(y, heroH);
-      if (Math.abs(psContent.scrollTop - clamped) > 0.5) {
-        psContent.scrollTop = clamped;
-        psContent.dispatchEvent(new Event("scroll"));
-      }
+    if (psHidden && !hidden) {
+      psSource?.requestPaint?.();
+    }
+    psHidden = hidden;
+    if (!hidden && psPaintCount === 0 && !psWatchdogArmed && document.visibilityState !== "hidden") {
+      armPsPaintWatchdog();
     }
   };
+
+  const onReducedMotionChange = () => {
+    if (destroyed) return;
+    if (reducedMotionQuery.matches) {
+      teardownParticleScroll();
+      if (activeMode === "dark") destroyGlyph();
+    }
+  };
+  reducedMotionQuery.addEventListener("change", onReducedMotionChange);
 
   const onWindowResize = () => {
     syncSizes();
@@ -825,6 +1035,7 @@ export async function mountHomeAtmosphere(
     mo.disconnect();
     ro.disconnect();
     colorSchemeMedia.removeEventListener("change", onColorSchemeChange);
+    reducedMotionQuery.removeEventListener("change", onReducedMotionChange);
     window.removeEventListener("scroll", syncScroll);
     window.removeEventListener("resize", onWindowResize);
     belowHost.removeEventListener("pointermove", onBelowPointerMove);
@@ -832,31 +1043,10 @@ export async function mountHomeAtmosphere(
     belowHost.removeEventListener("pointerdown", onBelowPointerDown);
     belowHost.removeEventListener("click", onBelowClick);
 
-    if (arrow && psNative) {
-      arrow.removeEventListener("click", onArrowClick, { capture: true });
-    }
-
-    if (psInstance) {
-      psInstance.destroy();
-      psInstance = null;
-    }
+    teardownParticleScroll();
     destroySharks();
     destroyGlyph();
     activeMode = null;
-
-    if (psSource) {
-      psSource.removeAttribute("content");
-      psSource.removeAttribute("layoutsubtree");
-      psSource.width = 0;
-      psSource.height = 0;
-    }
-    if (psOutput) {
-      psOutput.width = 0;
-      psOutput.height = 0;
-    }
-    if (psContent) {
-      psContent.removeAttribute("drawable");
-    }
 
     // Restore original DOM elements back to their exact saved anchor locations
     if (arrow && arrowAnchor && arrowAnchor.parentNode) {
@@ -885,10 +1075,6 @@ export async function mountHomeAtmosphere(
     footerAnchor?.remove();
 
     // Remove all injected host nodes
-    psHost?.remove();
-    if (!psNative && psOutput?.isConnected) {
-      psOutput.remove();
-    }
     belowHost.remove();
 
     // Restore global / shell inline styles

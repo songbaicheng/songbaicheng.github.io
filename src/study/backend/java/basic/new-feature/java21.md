@@ -2,7 +2,7 @@
 star: true
 category: Java 基础
 tag:
-  - Java 17 新特性
+  - Java 21 新特性
   - Optional
   - Lambda 表达式
   - 函数式接口

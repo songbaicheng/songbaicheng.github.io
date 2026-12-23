@@ -14,6 +14,7 @@ export const studySidebar:SidebarArrayOptions = arraySidebar([
         icon: 'mdi:dots-horizontal',
         collapsible: true,
         children: [
+            '/study/development/READNE.md',
             '/study/development/ddd.md',
             '/study/development/random.md',
             '/study/development/lock.md',
@@ -44,6 +45,7 @@ export const studySidebar:SidebarArrayOptions = arraySidebar([
                 collapsible: true,
                 children: [
                     '/study/backend/java/spring/spring-data-redis.md',
+                    '/study/backend/java/spring/spring-security.md',
                     '/study/backend/java/spring/spring-security-jwt.md',
                     '/study/backend/java/spring/spring-security-oauth2.md',
                     '/study/backend/java/spring/spring-boot-logging.md',
@@ -69,14 +71,6 @@ export const studySidebar:SidebarArrayOptions = arraySidebar([
             '/study/persistence/README.md',
             '/study/persistence/sql.md',
             '/study/persistence/Redis.md',
-        ]
-    },
-    {
-        text: '中间件',
-        icon: '/icon/sidebar-puzzle.svg',
-        collapsible: true,
-        children: [
-            '/study/middleware/README.md'
         ]
     },
     {
@@ -143,7 +137,6 @@ export const studySidebar:SidebarArrayOptions = arraySidebar([
                     '/study/computer-basis/ads/algorithms/leetcode.md',
                     '/study/computer-basis/ads/algorithms/find.md',
                     '/study/computer-basis/ads/algorithms/sort.md',
-                    '/study/computer-basis/ads/algorithms/disjoint-set-union.md'
                 ]
             },
         ]

@@ -2,7 +2,7 @@
 category: 书籍推荐
 tag: 
   - book
-  - data strucutre
+  - data structure
   - algorithms
 ---
 

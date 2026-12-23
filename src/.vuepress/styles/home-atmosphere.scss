@@ -14,6 +14,12 @@
 
 .vp-page.vp-blog-home[data-home-atmosphere="active"] {
   background: transparent !important;
+
+  // Eliminate Theme Hope's default 1rem hero bottom margin when .vp-blog-hero
+  // renders natively in document flow (fallback / reduced-motion / non-HIC).
+  .vp-blog-hero {
+    margin-bottom: 0;
+  }
 }
 
 // ============================================================================
