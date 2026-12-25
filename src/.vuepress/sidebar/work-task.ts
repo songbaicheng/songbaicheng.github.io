@@ -2,14 +2,27 @@ import { arraySidebar } from "vuepress-theme-hope";
 
 export const workTaskSidebar = arraySidebar([
     { text: '工作实战导读', icon: 'mdi:book-open-page-variant-outline', link: '/work-task/' },
+    { text: 'AI 电话是怎么打出去的？', icon: 'mdi:phone-in-talk-outline', link: '/work-task/engineering/ai-phone.md' },
+    { text: 'AI 工程实践索引', icon: 'mdi:bookmark-outline', link: '/work-task/engineering/' },
+    {
+        text: '电话与语音专题',
+        icon: 'mdi:microphone-outline',
+        collapsible: true,
+        children: [
+            '/work-task/engineering/phone-platforms.md',
+            '/work-task/engineering/turns.md',
+            '/work-task/engineering/audio.md',
+            '/work-task/engineering/voice.md',
+        ]
+    },
     {
         text: '图像与视频',
         icon: 'mdi:image-multiple-outline',
         collapsible: true,
         children: [
+            '/work-task/engineering/job-queue.md',
             '/work-task/engineering/image-tool.md',
             '/work-task/engineering/video-size.md',
-            '/work-task/engineering/job-queue.md',
             '/work-task/engineering/progress.md',
         ]
     },
@@ -35,17 +48,6 @@ export const workTaskSidebar = arraySidebar([
             '/work-task/engineering/usage.md',
             '/work-task/engineering/discovery.md',
             '/work-task/engineering/delivery.md',
-        ]
-    },
-    {
-        text: '语音与 AI 电话',
-        icon: 'mdi:phone-in-talk-outline',
-        collapsible: true,
-        children: [
-            '/work-task/engineering/voice.md',
-            '/work-task/engineering/audio.md',
-            '/work-task/engineering/turns.md',
-            '/work-task/engineering/phone-platforms.md',
         ]
     },
     {
