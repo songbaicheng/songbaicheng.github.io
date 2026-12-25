@@ -1,6 +1,53 @@
 import { arraySidebar } from "vuepress-theme-hope";
 
 export const workTaskSidebar = arraySidebar([
+    { text: '工作实战导读', icon: 'mdi:book-open-page-variant-outline', link: '/work-task/' },
+    {
+        text: '图像与视频',
+        icon: 'mdi:image-multiple-outline',
+        collapsible: true,
+        children: [
+            '/work-task/engineering/image-tool.md',
+            '/work-task/engineering/video-size.md',
+            '/work-task/engineering/job-queue.md',
+            '/work-task/engineering/progress.md',
+        ]
+    },
+    {
+        text: '模型部署与评测',
+        icon: 'mdi:memory',
+        collapsible: true,
+        children: [
+            '/work-task/engineering/model-install.md',
+            '/work-task/engineering/benchmark.md',
+            '/work-task/engineering/context.md',
+            '/work-task/engineering/model-memory.md',
+            '/work-task/engineering/hardware.md',
+        ]
+    },
+    {
+        text: '接口与交付',
+        icon: 'mdi:lan',
+        collapsible: true,
+        children: [
+            '/work-task/engineering/model-api.md',
+            '/work-task/engineering/request-history.md',
+            '/work-task/engineering/usage.md',
+            '/work-task/engineering/discovery.md',
+            '/work-task/engineering/delivery.md',
+        ]
+    },
+    {
+        text: '语音与 AI 电话',
+        icon: 'mdi:phone-in-talk-outline',
+        collapsible: true,
+        children: [
+            '/work-task/engineering/voice.md',
+            '/work-task/engineering/audio.md',
+            '/work-task/engineering/turns.md',
+            '/work-task/engineering/phone-platforms.md',
+        ]
+    },
     {
         text: '开发规范',
         icon: 'mdi:account-group-outline',
